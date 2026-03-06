@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Live Attendance</title>
+</head>
+<body>
+<h2>Live Attendance</h2>
+<table border="1" id="attendanceTable">
+    <tr>
+        <th>Employee</th>
+        <th>Time</th>
+    </tr>
+</table>
+<script>
+console.log("Connecting to WebSocket...");
+const websocket = new WebSocket("ws://127.0.0.1:8000/ws/attendance");
+websocket.onopen = function() {
+    console.log("WebSocket Connected Successfully");
+};
+websocket.onmessage = function(event) {
+
+    console.log("Message received:", event.data);
+
+    const data = JSON.parse(event.data);
+
+    const table = document.getElementById("attendanceTable");
+
+    const row = table.insertRow(1);
+
+    const employeeCell = row.insertCell(0);
+    const timeCell = row.insertCell(1);
+
+    employeeCell.innerHTML = data.employee;
+    timeCell.innerHTML = data.timestamp;
+};
+websocket.onerror = function(error) {
+    console.log("WebSocket Error:", error);
+};
+websocket.onclose = function() {
+    console.log("WebSocket Closed");
+};
+</script>
+</body>
+</html>
